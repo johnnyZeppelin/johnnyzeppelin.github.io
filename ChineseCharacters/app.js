@@ -32,6 +32,17 @@ function readingDimensions() {
   };
 }
 
+function syncLayoutMetrics() {
+  const dimensions = readingDimensions();
+  const styleWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--style-width"));
+  const oldLeft = dimensions.identity + dimensions.middle;
+  const dividerPosition = oldLeft + dimensions.old;
+  rootStyle.setProperty("--identity-width", `${dimensions.identity}px`);
+  rootStyle.setProperty("--old-left", `${oldLeft}px`);
+  rootStyle.setProperty("--divider-position", `${dividerPosition}px`);
+  rootStyle.setProperty("--table-width", `${dividerPosition + STYLE_KEYS.length * styleWidth}px`);
+}
+
 function readingWidthLimits() {
   const identity = readingDimensions().identity;
   const min = 360;
@@ -50,6 +61,7 @@ function setReadingWidth(width, ratio) {
   const middle = Math.round(total * proportion);
   rootStyle.setProperty("--middle-width", `${middle}px`);
   rootStyle.setProperty("--old-width", `${total - middle}px`);
+  syncLayoutMetrics();
   divider.setAttribute("aria-valuemin", Math.round(limits.identity + limits.min));
   divider.setAttribute("aria-valuemax", Math.round(limits.identity + limits.max));
   divider.setAttribute("aria-valuenow", Math.round(limits.identity + total));
@@ -62,6 +74,7 @@ function fitReadingWidth() {
     manualReadingWidth = false;
     rootStyle.removeProperty("--middle-width");
     rootStyle.removeProperty("--old-width");
+    syncLayoutMetrics();
     divider.setAttribute("aria-disabled", "true");
     return;
   }

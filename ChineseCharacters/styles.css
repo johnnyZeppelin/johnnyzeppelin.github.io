@@ -17,10 +17,10 @@
   --middle-width: 300px;
   --old-width: 400px;
   --style-width: 238px;
-  --table-width: calc(
-    var(--index-width) + var(--char-width) + var(--middle-width) + var(--old-width) + var(--style-width) + var(--style-width) + var(--style-width) +
-      var(--style-width)
-  );
+  --identity-width: 180px;
+  --old-left: 480px;
+  --divider-position: 880px;
+  --table-width: 1832px;
   font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   letter-spacing: 0;
 }
@@ -155,7 +155,7 @@ input {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--index-width) + var(--char-width) + var(--middle-width) + var(--old-width));
+  left: var(--divider-position);
   z-index: 40;
   width: 14px;
   transform: translateX(-50%);
@@ -339,11 +339,11 @@ input {
 }
 
 .sticky-middle {
-  left: calc(var(--index-width) + var(--char-width));
+  left: var(--identity-width);
 }
 
 .sticky-old {
-  left: calc(var(--index-width) + var(--char-width) + var(--middle-width));
+  left: var(--old-left);
 }
 
 .data-row .sticky-index,
@@ -528,6 +528,10 @@ input {
     --middle-width: 152px;
     --old-width: 190px;
     --style-width: 178px;
+    --identity-width: 104px;
+    --old-left: 256px;
+    --divider-position: 446px;
+    --table-width: 1158px;
   }
 
   .app-header {
