@@ -171,6 +171,13 @@ function creditMarkup(credit) {
   `;
 }
 
+function imageSource(image) {
+  if (window.location.protocol === "https:" && image.startsWith("http://")) {
+    return `https://wsrv.nl/?url=${encodeURIComponent(image)}`;
+  }
+  return image;
+}
+
 function calligraphyMarkup(item) {
   if (!item?.image) {
     return '<span class="empty">—</span>';
@@ -178,7 +185,7 @@ function calligraphyMarkup(item) {
   return `
     <div class="glyph-frame">
       <img
-        data-src="${escapeHtml(item.image)}"
+        data-src="${escapeHtml(imageSource(item.image))}"
         alt=""
         loading="lazy"
         decoding="async"
