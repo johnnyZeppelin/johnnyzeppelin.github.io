@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="台灣教育部 4,808 個常用國字的中古、上古漢語讀音與歷代法帖字形看板" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E5%8F%A4%3C/text%3E%3C/svg%3E"
+    />
+    <title>古音 · 法帖字形</title>
+    <link rel="stylesheet" href="./styles.css?v=20261129-3" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="title-block">
+        <div>
+          <p class="eyebrow">常用國字標準字體表 · 4,808 字</p>
+          <h1>古音 · 法帖字形</h1>
+        </div>
+        <div class="coverage" id="coverage" aria-live="polite">資料載入中</div>
+      </div>
+      <div class="toolbar">
+        <label class="locator">
+          <span>定位</span>
+          <input id="locator" type="search" inputmode="text" maxlength="6" placeholder="漢字或序號" autocomplete="off" />
+        </label>
+        <div class="position" id="position">0001–0020 / 4808</div>
+        <div class="source-line">字表：教育部 · 古音：English Wiktionary · 字圖：shufazidian 公開靜態鏡像</div>
+      </div>
+    </header>
+
+    <div class="board-shell" id="board-shell">
+      <main id="viewport" aria-label="常用國字古音與法帖看板">
+        <div id="table" class="table">
+          <div class="grid grid-header" role="row">
+            <div class="cell index-cell sticky-index" role="columnheader">序</div>
+            <div class="cell char-cell sticky-char" role="columnheader">國字</div>
+            <div class="cell reading-head sticky-middle" role="columnheader">中古漢語</div>
+            <div class="cell reading-head old-head sticky-old" role="columnheader">上古漢語</div>
+            <div class="cell style-head seal" role="columnheader">篆書</div>
+            <div class="cell style-head cursive" role="columnheader">草書</div>
+            <div class="cell style-head wei" role="columnheader">魏碑</div>
+            <div class="cell style-head running" role="columnheader">行書</div>
+          </div>
+          <div id="stage" class="stage" role="rowgroup"></div>
+        </div>
+      </main>
+      <div
+        id="region-divider"
+        class="region-divider"
+        role="separator"
+        tabindex="0"
+        aria-label="調整古音區與字體區寬度"
+        aria-orientation="vertical"
+        aria-controls="viewport"
+        title="拖曳調整寬度；左右方向鍵微調；雙擊恢復預設"
+      >
+        <span class="divider-grip" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <script src="./app.js?v=20261129-3" defer></script>
+  </body>
+</html>
