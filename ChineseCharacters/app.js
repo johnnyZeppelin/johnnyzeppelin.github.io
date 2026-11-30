@@ -1,4 +1,3 @@
-const ROW_HEIGHT = 190;
 const OVERSCAN = 7;
 const STYLE_KEYS = ["seal", "cursive", "wei", "running"];
 
@@ -13,6 +12,15 @@ const boardShell = document.querySelector("#board-shell");
 const rootStyle = document.documentElement.style;
 let manualReadingWidth = false;
 let dividerDrag = null;
+let layoutRowHeight = rowHeight();
+
+function compactLayout() {
+  return window.matchMedia("(max-width: 760px)").matches;
+}
+
+function rowHeight() {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row-height"));
+}
 
 function readingDimensions() {
   const style = getComputedStyle(document.documentElement);
@@ -25,13 +33,12 @@ function readingDimensions() {
 }
 
 function readingWidthLimits() {
-  const compact = window.matchMedia("(max-width: 760px)").matches;
   const identity = readingDimensions().identity;
-  const min = compact ? 110 : 240;
+  const min = 360;
   return {
     identity,
     min,
-    max: Math.max(min, viewport.clientWidth - identity - (compact ? 100 : 180)),
+    max: Math.max(min, viewport.clientWidth - identity - 160),
   };
 }
 
@@ -51,6 +58,14 @@ function setReadingWidth(width, ratio) {
 
 function fitReadingWidth() {
   if (!divider || !boardShell) return;
+  if (compactLayout()) {
+    manualReadingWidth = false;
+    rootStyle.removeProperty("--middle-width");
+    rootStyle.removeProperty("--old-width");
+    divider.setAttribute("aria-disabled", "true");
+    return;
+  }
+  divider.setAttribute("aria-disabled", "false");
   if (!manualReadingWidth) {
     rootStyle.removeProperty("--middle-width");
     rootStyle.removeProperty("--old-width");
@@ -60,7 +75,7 @@ function fitReadingWidth() {
 }
 
 divider?.addEventListener("pointerdown", (event) => {
-  if (event.button !== 0) return;
+  if (event.button !== 0 || compactLayout()) return;
   event.preventDefault();
   const dimensions = readingDimensions();
   dividerDrag = {
@@ -198,7 +213,7 @@ function calligraphyMarkup(item) {
   `;
 }
 
-function rowMarkup(entry, rowIndex) {
+function rowMarkup(entry, rowIndex, height) {
   const calligraphy = entry.calligraphy || {};
   const cells = STYLE_KEYS.map(
     (key) => `
@@ -213,7 +228,7 @@ function rowMarkup(entry, rowIndex) {
       class="grid data-row"
       role="row"
       aria-rowindex="${entry.index + 1}"
-      style="transform: translateY(${rowIndex * ROW_HEIGHT}px)"
+      style="transform: translateY(${rowIndex * height}px)"
     >
       <div class="cell index-cell sticky-index" role="cell">${String(entry.index).padStart(4, "0")}</div>
       <div class="cell char-cell sticky-char" role="rowheader">
@@ -229,11 +244,12 @@ function rowMarkup(entry, rowIndex) {
 
 function renderVisibleRows(force = false) {
   if (!entries.length) return;
+  const height = rowHeight();
   const top = Math.max(0, viewport.scrollTop);
-  const visibleCount = Math.ceil(Math.min(viewport.clientHeight, window.innerHeight) / ROW_HEIGHT);
-  const start = Math.max(0, Math.floor(top / ROW_HEIGHT) - OVERSCAN);
+  const visibleCount = Math.ceil(Math.min(viewport.clientHeight, window.innerHeight) / height);
+  const start = Math.max(0, Math.floor(top / height) - OVERSCAN);
   const end = Math.min(entries.length, start + visibleCount + OVERSCAN * 2);
-  const firstVisible = Math.min(entries.length, Math.max(1, Math.floor(top / ROW_HEIGHT) + 1));
+  const firstVisible = Math.min(entries.length, Math.max(1, Math.floor(top / height) + 1));
   const lastVisible = Math.min(entries.length, firstVisible + visibleCount - 1);
   position.textContent = `${String(firstVisible).padStart(4, "0")}–${String(lastVisible).padStart(4, "0")} / 4808`;
 
@@ -242,12 +258,12 @@ function renderVisibleRows(force = false) {
   renderedEnd = end;
   stage.innerHTML = entries
     .slice(start, end)
-    .map((entry, offset) => rowMarkup(entry, start + offset))
+    .map((entry, offset) => rowMarkup(entry, start + offset, height))
     .join("");
   clearTimeout(imageHydrationTimer);
   imageHydrationTimer = window.setTimeout(() => {
     stage.querySelectorAll("img[data-src]").forEach((image) => imageObserver.observe(image));
-  }, 700);
+  }, 500);
 }
 
 function scheduleRender() {
@@ -280,7 +296,7 @@ function locate(value) {
     return;
   }
   viewport.scrollTo({
-    top: index * ROW_HEIGHT,
+    top: index * rowHeight(),
     left: viewport.scrollLeft,
     behavior: "smooth",
   });
@@ -293,7 +309,8 @@ async function init() {
       throw new Error("資料檔讀取失敗");
     }
     [entries, meta] = await Promise.all([entriesResponse.json(), metaResponse.json()]);
-    stage.style.height = `${entries.length * ROW_HEIGHT}px`;
+    layoutRowHeight = rowHeight();
+    stage.style.height = `${entries.length * layoutRowHeight}px`;
     const glyphs = meta.calligraphyCoverage;
     coverage.textContent =
       `中古 ${meta.middleChineseCoverage.toLocaleString()} · ` +
@@ -310,6 +327,13 @@ async function init() {
 viewport.addEventListener("scroll", scheduleRender, { passive: true });
 window.addEventListener("resize", () => {
   fitReadingWidth();
+  const nextRowHeight = rowHeight();
+  if (entries.length) {
+    const rowOffset = viewport.scrollTop / layoutRowHeight;
+    stage.style.height = `${entries.length * nextRowHeight}px`;
+    viewport.scrollTop = rowOffset * nextRowHeight;
+  }
+  layoutRowHeight = nextRowHeight;
   renderVisibleRows(true);
 });
 locator.addEventListener("change", (event) => locate(event.target.value));

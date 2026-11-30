@@ -32,11 +32,16 @@
 html,
 body {
   width: 100%;
-  height: 100%;
   margin: 0;
 }
 
+html {
+  height: 100%;
+}
+
 body {
+  height: 100dvh;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -53,7 +58,7 @@ input {
 .app-header {
   position: relative;
   z-index: 50;
-  flex: 0 0 var(--header-height);
+  flex: 0 0 auto;
   min-height: var(--header-height);
   padding: 14px 20px 12px;
   background: var(--surface);
@@ -157,6 +162,7 @@ input {
   cursor: col-resize;
   touch-action: none;
   outline: none;
+  transition: opacity 120ms ease;
 }
 
 .region-divider::before {
@@ -216,6 +222,8 @@ input {
   overscroll-behavior: contain;
   scrollbar-color: var(--jade) #dfe4e1;
   scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
 }
 
 .table {
@@ -513,16 +521,17 @@ input {
 
 @media (max-width: 760px) {
   :root {
-    --header-height: 146px;
-    --index-width: 32px;
-    --char-width: 54px;
-    --middle-width: 78px;
-    --old-width: 86px;
-    --style-width: 208px;
+    --header-height: 134px;
+    --row-height: 176px;
+    --index-width: 40px;
+    --char-width: 64px;
+    --middle-width: 152px;
+    --old-width: 190px;
+    --style-width: 178px;
   }
 
   .app-header {
-    padding: 12px 14px 10px;
+    padding: max(10px, env(safe-area-inset-top)) 12px 9px;
   }
 
   .title-block h1 {
@@ -531,22 +540,25 @@ input {
 
   .coverage {
     min-width: 0;
-    max-width: 47%;
+    max-width: 52%;
     font-size: 10px;
-    line-height: 1.5;
+    line-height: 1.4;
   }
 
   .toolbar {
-    flex-wrap: wrap;
-    gap: 8px 14px;
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) auto;
+    gap: 7px 12px;
+    margin-top: 10px;
   }
 
   .locator {
-    width: 190px;
+    width: 100%;
+    min-width: 0;
   }
 
   .source-line {
-    flex: 1 0 100%;
+    grid-column: 1 / -1;
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
@@ -554,12 +566,12 @@ input {
   }
 
   .grid-header .cell {
-    padding: 0 6px;
-    font-size: 10px;
+    padding: 0 8px;
+    font-size: 11px;
   }
 
   .data-row .cell {
-    padding: 12px 6px;
+    padding: 12px 8px;
   }
 
   .data-row .index-cell {
@@ -568,7 +580,7 @@ input {
   }
 
   .data-row .char-cell {
-    padding: 14px 4px;
+    padding: 14px 5px;
   }
 
   .hanzi {
@@ -590,21 +602,68 @@ input {
   }
 
   .reading-value {
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .reading-system {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .calligraphy-cell {
-    grid-template-columns: 86px minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 8px;
   }
 
   .glyph-frame {
-    width: 86px;
-    height: 138px;
+    width: 78px;
+    height: 132px;
+  }
+
+  .calligraphy-credit {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .sticky-middle,
+  .sticky-old {
+    position: static;
+  }
+
+  .data-row .sticky-middle,
+  .data-row .sticky-old,
+  .grid-header .sticky-middle,
+  .grid-header .sticky-old {
+    box-shadow: none;
+  }
+
+  .region-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --header-height: 156px;
+  }
+
+  .title-block {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .title-block > div:first-child {
+    flex: 1 0 auto;
+  }
+
+  .title-block h1 {
+    font-size: 21px;
+  }
+
+  .coverage {
+    flex: 1 0 100%;
+    max-width: none;
+    text-align: left;
   }
 }
 
